@@ -2,7 +2,7 @@
 
 > Download the latest Nintendo Switch prod.keys & title.keys for all emulators. Free, fast, always up to date.
 
-🌐 **Live Site**: [prodkeys.anydoor.cc](https://prodkeys.anydoor.cc)
+🌐 **Live Site**: [prodkeys.switchfirmware.org](https://prodkeys.switchfirmware.org)
 
 🔗 **Companion Site**: <img src="https://switchfirmware.org/assets/brand/logo-mark.svg" width="20" height="20" valign="middle" /> [SwitchFirmware.org](https://switchfirmware.org/) — Nintendo Switch firmware downloads with MD5/SHA-256 verification, emulator setup guides and troubleshooting.
 
@@ -33,7 +33,7 @@
 | Template Engine | Nunjucks (.njk) |
 | Styling | Custom CSS (CSS Variables, Dark Theme) |
 | Hosting | [Cloudflare Pages](https://pages.cloudflare.com/) |
-| Domain | `prodkeys.anydoor.cc` |
+| Domain | `prodkeys.switchfirmware.org` |
 | Data Pipeline | Node.js script → JSON → Eleventy templates |
 
 ---
@@ -110,7 +110,7 @@ Output goes to `_site/`.
 | Build Command | `npm run build` |
 | Build Output Directory | `_site` |
 | Environment Variables | None |
-| Custom Domain | `prodkeys.anydoor.cc` |
+| Custom Domain | `prodkeys.switchfirmware.org` |
 
 ---
 
