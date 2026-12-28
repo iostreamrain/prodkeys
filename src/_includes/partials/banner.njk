@@ -5,9 +5,14 @@
     (() => {
       const slot = document.currentScript.parentElement;
       const host = slot.querySelector('div');
-      if (location.hostname !== 'prodkeys.switchfirmware.org' || slot.clientWidth < 320) {
+      if (location.hostname !== 'prodkeys.switchfirmware.org' || document.documentElement.clientWidth < 320) {
         slot.remove();
         return;
+      }
+      // Let a 320px banner use the page gutters on narrow screens.
+      if (slot.clientWidth < 320) {
+        slot.style.maxWidth = 'none';
+        slot.style.marginInline = 'min(0px, calc(50% - 160px))';
       }
       const desktop = slot.clientWidth >= 728;
       const width = desktop ? 728 : 320;
