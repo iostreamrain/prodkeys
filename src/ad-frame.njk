@@ -1,0 +1,77 @@
+---
+permalink: /ad-frame.html
+eleventyExcludeFromCollections: true
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex,nofollow">
+    <title>Advertisement</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        width: 100%;
+        height: 100%;
+        background: transparent;
+        overflow: hidden;
+      }
+      body {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Isolated 300x250 Adsterra slot used by the download gate and the idle card.
+         Rendered inside a dedicated iframe so the global atOptions object never
+         conflicts with the in-page content banner. -->
+    <script data-cfasync="false">
+      (function () {
+        var params = new URLSearchParams(location.search);
+        var slot = params.get('slot') || '';
+        var notified = false;
+
+        function notify(status) {
+          if (notified) return;
+          notified = true;
+          try {
+            window.parent.postMessage({ source: 'pk-ad', slot: slot, status: status }, '*');
+          } catch (e) {}
+        }
+
+        var host = location.hostname;
+        var allowed = host === 'prodkeys.switchfirmware.org' || host === 'localhost' || host === '127.0.0.1';
+        var KEY = slot === 'gate' || slot === 'idle' ? 'ab1c83757fa9234be45142a770520893' : '';
+
+        if (!allowed || !KEY) {
+          notify('empty');
+          return;
+        }
+
+        window.atOptions = { key: KEY, format: 'iframe', height: 250, width: 300, params: {} };
+        var script = document.createElement('script');
+        script.async = true;
+        script.dataset.cfasync = 'false';
+        script.src = 'https://bellnewyork.org/22/' + KEY;
+        script.onerror = function () { notify('empty'); };
+        document.body.appendChild(script);
+
+        var startedAt = Date.now();
+        var timer = setInterval(function () {
+          if (document.querySelector('iframe')) {
+            clearInterval(timer);
+            notify('filled');
+          } else if (Date.now() - startedAt > 8000) {
+            clearInterval(timer);
+            notify('empty');
+          }
+        }, 300);
+      })();
+    </script>
+  </body>
+</html>

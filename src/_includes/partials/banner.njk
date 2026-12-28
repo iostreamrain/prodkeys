@@ -1,25 +1,43 @@
-<aside class="sponsor-banner" aria-label="Advertisement" style="margin:24px auto;text-align:center;max-width:100%;overflow:hidden;clear:both">
-  <small style="display:block;font:11px/20px system-ui;letter-spacing:.08em;opacity:.75">ADVERTISEMENT</small>
-  <div style="margin:auto"></div>
+<aside class="ad-slot ad-slot--pending" data-ad-slot="content" aria-label="Advertisement">
+  <span class="ad-slot__label" hidden>ADVERTISEMENT</span>
+  <div class="ad-slot__host"></div>
   <script data-cfasync="false">
     (() => {
       const slot = document.currentScript.parentElement;
-      const host = slot.querySelector('div');
-      if (location.hostname !== 'prodkeys.switchfirmware.org' || document.documentElement.clientWidth < 320) {
+      const host = slot.querySelector('.ad-slot__host');
+      const label = slot.querySelector('.ad-slot__label');
+      const hostname = location.hostname;
+      const allowed = hostname === 'prodkeys.switchfirmware.org' || hostname === 'localhost' || hostname === '127.0.0.1';
+      const viewport = document.documentElement.clientWidth;
+      if (!allowed || viewport < 320) {
         slot.remove();
         return;
       }
-      // Let a 320px banner use the page gutters on narrow screens.
-      if (slot.clientWidth < 320) {
-        slot.style.maxWidth = 'none';
-        slot.style.marginInline = 'min(0px, calc(50% - 160px))';
-      }
-      const desktop = slot.clientWidth >= 728;
+
+      const parent = slot.parentElement;
+      const available = parent ? parent.clientWidth : viewport;
+      const desktop = available >= 728;
       const width = desktop ? 728 : 320;
       const height = desktop ? 90 : 50;
       const key = desktop ? '99ad0fa4b7af5f6f2b782cf78dcd2b85' : '592e554f782a30c0eee735c43dba3fe7';
+
+      // Let a 320px banner use the page gutters on narrow screens.
+      if (available < width) {
+        slot.style.maxWidth = 'none';
+        slot.style.marginInline = 'min(0px, calc(50% - ' + (width / 2) + 'px))';
+      }
       host.style.width = width + 'px';
       host.style.height = height + 'px';
+
+      let revealed = false;
+
+      function reveal() {
+        if (revealed) return;
+        revealed = true;
+        slot.classList.remove('ad-slot--pending');
+        slot.classList.add('is-filled');
+        label.hidden = false;
+      }
 
       function loadBanner() {
         window.atOptions = {key, format: 'iframe', width, height, params: {}};
@@ -29,17 +47,31 @@
         script.src = 'https://bellnewyork.org/22/' + key;
         script.onerror = () => slot.remove();
         host.appendChild(script);
-        setTimeout(() => {
-          if (!host.querySelector('iframe')) slot.remove();
-        }, 12000);
+
+        // Stay height-0 until the creative actually fills; never leave a blank box.
+        const startedAt = Date.now();
+        const timer = setInterval(() => {
+          if (revealed) {
+            clearInterval(timer);
+            return;
+          }
+          if (host.querySelector('iframe')) {
+            clearInterval(timer);
+            reveal();
+          } else if (Date.now() - startedAt > 12000) {
+            clearInterval(timer);
+            slot.remove();
+          }
+        }, 300);
       }
+
       if ('IntersectionObserver' in window) {
         const observer = new IntersectionObserver(entries => {
           if (entries.some(entry => entry.isIntersecting)) {
             observer.disconnect();
             loadBanner();
           }
-        }, {rootMargin: '400px 0px'});
+        }, {rootMargin: '300px 0px'});
         observer.observe(slot);
       } else {
         loadBanner();
