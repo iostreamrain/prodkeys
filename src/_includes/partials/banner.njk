@@ -1,0 +1,44 @@
+<aside class="sponsor-banner" aria-label="Advertisement" style="margin:24px auto;text-align:center;max-width:100%;overflow:hidden;clear:both">
+  <small style="display:block;font:11px/20px system-ui;letter-spacing:.08em;opacity:.75">ADVERTISEMENT</small>
+  <div style="margin:auto"></div>
+  <script data-cfasync="false">
+    (() => {
+      const slot = document.currentScript.parentElement;
+      const host = slot.querySelector('div');
+      if (location.hostname !== 'prodkeys.switchfirmware.org' || slot.clientWidth < 320) {
+        slot.remove();
+        return;
+      }
+      const desktop = slot.clientWidth >= 728;
+      const width = desktop ? 728 : 320;
+      const height = desktop ? 90 : 50;
+      const key = desktop ? '99ad0fa4b7af5f6f2b782cf78dcd2b85' : '592e554f782a30c0eee735c43dba3fe7';
+      host.style.width = width + 'px';
+      host.style.height = height + 'px';
+
+      function loadBanner() {
+        window.atOptions = {key, format: 'iframe', width, height, params: {}};
+        const script = document.createElement('script');
+        script.async = true;
+        script.dataset.cfasync = 'false';
+        script.src = 'https://bellnewyork.org/22/' + key;
+        script.onerror = () => slot.remove();
+        host.appendChild(script);
+        setTimeout(() => {
+          if (!host.querySelector('iframe')) slot.remove();
+        }, 12000);
+      }
+      if ('IntersectionObserver' in window) {
+        const observer = new IntersectionObserver(entries => {
+          if (entries.some(entry => entry.isIntersecting)) {
+            observer.disconnect();
+            loadBanner();
+          }
+        }, {rootMargin: '400px 0px'});
+        observer.observe(slot);
+      } else {
+        loadBanner();
+      }
+    })();
+  </script>
+</aside>
